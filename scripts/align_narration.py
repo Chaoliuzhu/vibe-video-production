@@ -64,10 +64,18 @@ def main():
     parser.add_argument('--service-cues', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--onset', type=float, default=0)
+    parser.add_argument('--display-script', type=Path, help='One edited subtitle line per spoken line')
     args = parser.parse_args()
     lines = [line.strip() for line in args.script.read_text(encoding='utf-8-sig').splitlines() if line.strip()]
-    args.output.write_text(json.dumps(align(lines, read_srt(args.service_cues), args.onset),
-                                      ensure_ascii=False, indent=2)+'\n', encoding='utf8')
+    matches = align(lines, read_srt(args.service_cues), args.onset)
+    if args.display_script:
+        display = [line.strip() for line in args.display_script.read_text(encoding='utf-8-sig').splitlines() if line.strip()]
+        if len(display) != len(matches):
+            raise ValueError('Spoken script and display script have different segment counts')
+        for row, caption in zip(matches, display):
+            row['spokenZh'] = row['zh']
+            row['zh'] = caption
+    args.output.write_text(json.dumps(matches, ensure_ascii=False, indent=2)+'\n', encoding='utf8')
 
 
 if __name__ == '__main__':

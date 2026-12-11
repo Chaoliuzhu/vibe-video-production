@@ -25,3 +25,5 @@ python3 scripts/finish_timeline.py /project/mobile-timeline.json /project/moment
 ```
 
 `finish_timeline.py` 适用已有同规格 H.264 镜头、连续 AAC 音轨与同源烧录字幕的工程。编辑清单包含 `fps`、`size`（宽高数组）、`cuts`（每个镜头的 `file` 与 `frames`）、`audio`（与总帧时长对齐的 AAC）、`cues`（`start`、`end`、`zh`、`en`）和可选 `chapters`（`title`、`startFrame`、`endFrame`）。时码以成片秒数表示，路径可用绝对路径。工具输出可编辑双语 SRT、实际章序、帧网格与解码回执，并检查目标文件体积。该工具不在画面上重复烧录字幕。
+
+先以真实音轨体积反算视频目标码率。两遍编码仍超预算时，基于实际视频体积收紧码率并重新编码。以最终字节数核对硬上限。

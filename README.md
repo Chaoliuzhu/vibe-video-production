@@ -1,8 +1,8 @@
-# Vibe Video Production | 酒店专题视频制作
+# Vibe Video Production | 行业视频制作
 
-Agent 技能包，用于把授权实拍、中文旁白、双语字幕和研究证据做成酒店专题、纪录片及手机精剪。包含素材检索与取样、实测语音时码对齐、合片、体积控制及出片验证脚本。
+Agent 技能包，用于把授权实拍、中文旁白、双语字幕和证据做成行业专题、纪录片及手机精剪。包含素材检索与取样、实测语音时码对齐、合片、体积控制及出片验证脚本。
 
-An Agent Skill for hospitality documentaries and mobile edits. Turn licensed footage, timed narration and bilingual captions into chaptered films and size-bounded phone cuts. The finishing tools run locally with Python and FFmpeg.
+An Agent Skill for industry documentaries and mobile edits. Turn licensed footage, timed narration and bilingual captions into chaptered films and size-bounded phone cuts. The finishing tools run locally with Python and FFmpeg.
 
 ## 五分钟试跑 · Quick start
 
@@ -25,11 +25,16 @@ python3 examples/demo.py --out .build/demo
 | 步骤 | 入口 | 产物 |
 |---|---|---|
 | 找片 | `scripts/scout.py search`、`mixkit-preview` 或 `pexels-preview` | 素材出处、授权、关键帧与可用时码 |
-| 对齐旁白 | `scripts/align_narration.py` | 从语音服务 SRT 回对导演稿的句级时码 |
+| 锁定全片镜头 | `scripts/plan_shots.py` | 跨章节素材分配，按来源和感知哈希查重 |
+| 对齐旁白 | `scripts/align_narration.py` | 从语音服务 SRT 回对独立读稿与字幕稿 |
 | 长片与短版 | `scripts/finish_timeline.py` | H.264/AAC MP4、具名章节、双语 SRT 和播放验收 |
 | 复核与复用 | [合辑与渠道](references/assembly.md) · [研究纪录片与场记](references/field-documentary.md) | 素材、旁白、证据、章界与渠道规格的核验方法 |
 
 素材抽帧的可选依赖为 PySceneDetect 和 OpenCV，Apple Vision 标签依赖 macOS 的 PyObjC。找片联网访问素材站，查明许可后再按条目使用。配音可用自备的授权 WAV 或 AAC。演播厅设计、动画和烧录留在该项目的渲染工程中，`scripts/produce.sh` 可调用兼容的项目级入口。
+
+## 跨行业复用 · Industry adaptation
+
+酒店前台、生产线或门店都用同样的镜头分配、读稿、字幕和合片接口。更换行业时，提供自己的动作词表、角色、来源资产及证据字段。全片镜头分配依赖 `requirements-planning.txt`。 [镜头分配与正音](references/sequence-planning.md)
 
 ## 授权 · License
 

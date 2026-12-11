@@ -84,22 +84,35 @@ def assemble(manifest, output, *, max_mb=None, encoder_preset='fast'):
         metadata.write_text('\n'.join(values)+'\n')
         inputs=['-f','concat','-safe','0','-i',edit]
         stage=work/'result.mp4'
-        video=['-c:v','copy']
-        if max_mb is not None:
-            audio_rate_kbps = audio.stat().st_size*8/(1000*seconds)
-            rate = int(max_mb*8000*.95/seconds-audio_rate_kbps)
-            if rate < 280:
-                raise ValueError('The requested size leaves too little bitrate for this edit')
-            video=['-c:v','libx264','-b:v',f'{rate}k','-preset',encoder_preset,'-threads:v','4',
-                   '-pix_fmt','yuv420p','-g',str(round(2*fps)),'-passlogfile',work/'encode']
-            invoke(*inputs,'-map','0:v:0',*video,'-pass','1','-an','-f','null','-')
-            video.extend(['-pass','2'])
         chapter_tags=[]
         for index,chapter in enumerate(manifest.get('chapters',[])):
             chapter_tags.extend([f'-metadata:c:{index}',f'title={chapter["title"]}'])
-        invoke(*inputs,'-i',audio,'-f','ffmetadata','-i',metadata,
-               '-map','0:v:0','-map','1:a:0','-map_chapters','2','-map_metadata','-1',*chapter_tags,
-               *video,'-c:a','copy','-movflags','+faststart',stage)
+
+        def mux(video):
+            invoke(*inputs,'-i',audio,'-f','ffmetadata','-i',metadata,
+                   '-map','0:v:0','-map','1:a:0','-map_chapters','2','-map_metadata','-1',*chapter_tags,
+                   *video,'-c:a','copy','-movflags','+faststart',stage)
+
+        if max_mb is None:
+            mux(['-c:v','copy'])
+        else:
+            budget=max_mb*1_000_000
+            audio_rate_kbps=audio.stat().st_size*8/(1000*seconds)
+            rate=int(max_mb*8000*.94/seconds-audio_rate_kbps)
+            for attempt in range(3):
+                if rate < 200:
+                    raise ValueError('The requested size leaves too little bitrate for this edit')
+                video=['-c:v','libx264','-b:v',f'{rate}k','-preset',encoder_preset,'-threads:v','4',
+                       '-pix_fmt','yuv420p','-g',str(round(2*fps)),'-passlogfile',work/f'encode-{attempt}']
+                invoke(*inputs,'-map','0:v:0',*video,'-pass','1','-an','-f','null','-')
+                mux([*video,'-pass','2'])
+                actual=stage.stat().st_size
+                if actual<=budget:
+                    break
+                # Retune against measured video+container size, leaving the AAC untouched.
+                nonaudio_budget=budget-audio.stat().st_size
+                nonaudio_actual=actual-audio.stat().st_size
+                rate=min(rate-15,int(rate*.94*nonaudio_budget/nonaudio_actual))
         raw=ffprobe(stage,'-show_streams','-show_chapters','-show_format')
         picture=next(s for s in raw['streams'] if s['codec_type']=='video')
         sound=next(s for s in raw['streams'] if s['codec_type']=='audio')
@@ -110,7 +123,7 @@ def assemble(manifest, output, *, max_mb=None, encoder_preset='fast'):
         if titles!=[chapter['title'] for chapter in manifest.get('chapters',[])]:
             raise ValueError('Container did not preserve named chapter markers')
         if max_mb and stage.stat().st_size>max_mb*1_000_000:
-            raise ValueError(f'Finished file is {stage.stat().st_size/1e6:.2f} MB, above {max_mb:.2f} MB')
+            raise ValueError(f'Finished file is {stage.stat().st_size} bytes, above {round(max_mb*1e6)} bytes')
         invoke('-threads','3','-i',stage,'-map','0:v:0','-map','0:a:0','-f','null','-')
         packets=ffprobe(stage,'-select_streams','v:0','-show_packets',
                         '-show_entries','packet=pts')['packets']
