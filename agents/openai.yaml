@@ -1,0 +1,4 @@
+interface:
+  display_name: "酒店专题视频制作"
+  short_description: "检索可溯源的真实镜头、制作双语专题短片和手机渠道合辑"
+  default_prompt: "使用 $vibe-video-production，把酒店分镜做成有真实实景、中文旁白、中英字幕和研究图解的专题视频。"
