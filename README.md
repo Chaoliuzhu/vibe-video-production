@@ -4,6 +4,8 @@ Agent 技能包，用于把授权实拍、中文旁白、双语字幕和证据�
 
 An Agent Skill for industry documentaries and mobile edits. Turn licensed footage, timed narration and bilingual captions into chaptered films and size-bounded phone cuts. The finishing tools run locally with Python and FFmpeg.
 
+新版发布含三段实际渲染样片。 [样片、源素材出处与验收](examples/release-demos.md)
+
 ## 五分钟试跑 · Quick start
 
 从仓库根目录运行。需安装 Python 3.10+、带有 libx264 的 FFmpeg 和 ffprobe。
@@ -24,9 +26,13 @@ python3 examples/demo.py --out .build/demo
 
 | 步骤 | 入口 | 产物 |
 |---|---|---|
+| 编剧证据 | [证据分配](references/evidence.md) | 研究与引用去重、证据边界、缺口检索 |
+| 背景音乐 | [配乐检索](references/music.md) | 可重新核验的曲目与许可，用于已有混音流程 |
 | 找片 | `scripts/scout.py search`、`mixkit-preview` 或 `pexels-preview` | 素材出处、授权、关键帧与可用时码 |
 | 锁定全片镜头 | `scripts/plan_shots.py` | 跨章节素材分配，按来源和感知哈希查重 |
 | 对齐旁白 | `scripts/align_narration.py` | 从语音服务 SRT 回对独立读稿与字幕稿 |
+| 关键词字幕 | `scripts/caption_focus.py` | 双语重点词、可编辑 SRT、像素安全区 |
+| 多渠道打包 | `scripts/channel_pack.py` | 抖音、视频号、X 等本地媒体与投放清单 |
 | 长片与短版 | `scripts/finish_timeline.py` | H.264/AAC MP4、具名章节、双语 SRT 和播放验收 |
 | 复核与复用 | [合辑与渠道](references/assembly.md) · [研究纪录片与场记](references/field-documentary.md) | 素材、旁白、证据、章界与渠道规格的核验方法 |
 

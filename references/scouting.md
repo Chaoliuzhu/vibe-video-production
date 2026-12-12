@@ -25,3 +25,27 @@ python3 scripts/scout.py cut scouting/126512927/preview.json --start 19.8 --end 
 
 ### Pexels 备选来源
 在官方条目核实内容、创作者与许可后，用 `scripts/scout.py pexels-preview <条目URL> --author <创作者> --title <镜头说明> --out <目录>` 导入。这个入口会检查官方下载地址、完整解码、限制单素材体积，并沿用原有场景代理和抽帧。条目页、许可、作者、哈希和匹配时码共同写入分镜回执。
+
+## 跨项目的素材使用记录
+
+- 第一层沿用已许可的素材池和分镜匹配。记录使用正本中的镜头时码及原始页面。
+- 第二层每个新议题写至少两种搜索组合，分别检索人、动作、空间或道具。用 Wikimedia Commons 作开放许可的广域召回，用 Pexels/Mixkit 的官方素材页去找贴近业务动作的画面。搜索结果先按叙事匹配和逐条授权过滤，搜索标题中的酒店环境不能替代动作审核。
+- 第三层跨视频比较来源 ID、文件 SHA-256、同场标记和采样 pHash。用全局分配优先新而合适的画面，允许高匹配镜头有意识复用。缺乏合适素材时生成原创图解或重新取样，保持场景示意标志。
+
+```sh
+python3 scripts/plan_shots.py candidates.json allocation.json \
+  --history earlier-takes.json --write-history next-takes.json
+```
+
+过去的记录每条可有 `sourceId`、`sha256`、`sceneId` 和 `sampleHashes`。本次照样要求全片互异，历史复用会扣分并在回执记 `historicalReuseCount`。持续把定稿实际采用的镜头回写到系列正本。素材方的 API、逐曲许可和摄影画面的用途分别核验。 [Wikimedia 搜索 API](https://www.mediawiki.org/wiki/API:Search) · [Pexels API](https://www.pexels.com/api/documentation/) · [Pexels 许可](https://www.pexels.com/license/) · [Mixkit 许可](https://mixkit.co/license/)
+
+酒店题材常用的召回组合可跨场景轮换。
+
+| 主题 | 动作及空间词 |
+| --- | --- |
+| 开门与前厅 | 房卡、交接班、旅客到店；`hotel guest check-in`、`concierge giving key card` |
+| 客房与工程 | 叠放毛巾、房间验收、设备维修；`housekeeper inspecting hotel room`、`hotel maintenance checking lock` |
+| 早餐与餐饮 | 打包、倒咖啡、取餐；`barista putting pastry in paper bag`、`morning coffee pour breakfast` |
+| 收益与销售 | 订单复核、手机咨询、交接清单；`travel booking mobile phone`、`hospitality shift checklist writing` |
+
+酒店原始实拍、授权素材和原创图解分别记录。片库每次按新议题增量采集，同场不同景别可先审核为连续镜头。素材更新后，保留上一版许可与使用记录供历史比较。

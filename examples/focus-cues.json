@@ -1,0 +1,16 @@
+[
+  {
+    "start": 0.35,
+    "end": 3.75,
+    "zh": "赶早的客人，六点能取早餐吗？",
+    "en": "Can early travelers pick up breakfast at six?",
+    "focus": {"zh": ["六点"], "en": ["at six"]}
+  },
+  {
+    "start": 4.15,
+    "end": 7.7,
+    "zh": "问清门店承诺，再核实际取餐。",
+    "en": "Check the promise and track actual pickups.",
+    "focus": {"zh": ["实际取餐"], "en": ["actual pickups"]}
+  }
+]
